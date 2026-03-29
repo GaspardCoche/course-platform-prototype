@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio -- Plateforme de cours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       RESET & BASE
+       ============================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --white: #ffffff;
+      --off-white: #f8f7f5;
+      --light-gray: #e8e6e1;
+      --mid-gray: #b5b0a8;
+      --dark-gray: #6b6560;
+      --charcoal: #2d2a26;
+      --black: #1a1816;
+      --accent: #c45d3e;
+      --accent-light: #f4e8e3;
+      --success: #3d7a5f;
+      --success-light: #e6f0eb;
+      --font-sans: 'Inter', -apple-system, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --max-width: 1400px;
+      --content-width: 860px;
+    }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--charcoal);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: var(--accent-light); color: var(--black); }
+
+    /* ============================================
+       NAVIGATION
+       ============================================ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    nav.scrolled { border-bottom-color: var(--light-gray); }
+
+    .nav-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(24px, 4vw, 60px);
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--black);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links { display: flex; gap: 36px; align-items: center; }
+
+    .nav-links a {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--dark-gray);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--black); }
+
+    .nav-user {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ============================================
+       VIEWS
+       ============================================ */
+    .view { display: none; min-height: 100vh; padding-top: 72px; }
+    .view.active { display: block; }
+
+    /* ============================================
+       HOME / DASHBOARD
+       ============================================ */
+    .hero {
+      padding: clamp(80px, 12vw, 160px) clamp(24px, 4vw, 60px) clamp(60px, 8vw, 120px);
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .hero-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid-gray);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--black);
+      max-width: 900px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 1.125rem;
+      color: var(--dark-gray);
+      max-width: 520px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ============================================
+       COURSE GRID
+       ============================================ */
+    .section-header {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(24px, 4vw, 60px);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header span {
+      font-size: 0.8125rem;
+      color: var(--mid-gray);
+      font-weight: 400;
+    }
+
+    .course-grid {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(24px, 4vw, 60px) 120px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 32px;
+    }
+
+    .course-card {
+      background: var(--white);
+      border: 1px solid var(--light-gray);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .course-card:hover {
+      border-color: var(--mid-gray);
+      transform: translateY(-2px);
+    }
+
+    .course-card-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+
+    .course-card-body { padding: 28px 28px 32px; }
+
+    .course-card-meta {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .course-card-tag {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .course-card-duration {
+      font-size: 0.6875rem;
+      font-weight: 400;
+      color: var(--mid-gray);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .course-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.375rem;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+
+    .course-card p {
+      font-size: 0.875rem;
+      color: var(--dark-gray);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .course-card-progress {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 3px;
+      background: var(--light-gray);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+
+    .progress-text {
+      font-size: 0.75rem;
+      color: var(--mid-gray);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* ============================================
+       COURSE VIEW
+       ============================================ */
+    .course-hero {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: clamp(60px, 8vw, 120px) clamp(24px, 4vw, 60px) 60px;
+    }
+
+    .course-hero-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--dark-gray);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 48px;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .course-hero-back:hover { color: var(--black); }
+
+    .course-hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      max-width: 700px;
+      margin-bottom: 24px;
+    }
+
+    .course-hero-desc {
+      font-size: 1.0625rem;
+      color: var(--dark-gray);
+      max-width: 580px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .course-stats {
+      margin-top: 40px;
+      display: flex;
+      gap: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--light-gray);
+    }
+
+    .course-stat-label {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--mid-gray);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .course-stat-value {
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: var(--black);
+    }
+
+    /* Course layout */
+    .course-layout {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 clamp(24px, 4vw, 60px) 120px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 60px;
+    }
+
+    /* Sidebar */
+    .course-sidebar {
+      position: sticky;
+      top: 100px;
+      align-self: start;
+    }
+
+    .sidebar-section { margin-bottom: 40px; }
+
+    .sidebar-section-title {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--mid-gray);
+      font-weight: 500;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .module-nav-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .module-nav-item:hover { opacity: 0.7; }
+    .module-nav-item.active .module-nav-title { color: var(--black); font-weight: 500; }
+
+    .module-nav-num {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--mid-gray);
+      min-width: 20px;
+      padding-top: 2px;
+    }
+
+    .module-nav-title {
+      font-size: 0.875rem;
+      color: var(--dark-gray);
+      line-height: 1.4;
+      font-weight: 400;
+      transition: color 0.2s;
+    }
+
+    .module-nav-check {
+      margin-left: auto;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--light-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.3s;
+    }
+
+    .module-nav-check.done {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .module-nav-check.done::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--white);
+      border-radius: 50%;
+    }
+
+    /* Content area */
+    .course-content { min-width: 0; }
+
+    .lesson-block {
+      margin-bottom: 64px;
+      padding-bottom: 64px;
+      border-bottom: 1px solid var(--light-gray);
+    }
+
+    .lesson-block:last-child { border-bottom: none; }
+
+    .lesson-num {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    .lesson-block h2 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+
+    .lesson-block p {
+      font-size: 0.9375rem;
+      line-height: 1.8;
+      color: var(--charcoal);
+      font-weight: 300;
+      margin-bottom: 20px;
+      max-width: var(--content-width);
+    }
+
+    .lesson-block h3 {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin-top: 36px;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .lesson-block ul {
+      padding-left: 20px;
+      margin-bottom: 20px;
+    }
+
+    .lesson-block li {
+      font-size: 0.9375rem;
+      line-height: 1.8;
+      color: var(--charcoal);
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+
+    /* Media embed */
+    .lesson-media {
+      margin: 32px 0;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--off-white);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .lesson-media-placeholder {
+      text-align: center;
+      color: var(--mid-gray);
+    }
+
+    .lesson-media-placeholder .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--charcoal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .lesson-media-placeholder .play-btn:hover {
+      transform: scale(1.08);
+      background: var(--black);
+    }
+
+    .play-btn svg { fill: var(--white); width: 20px; margin-left: 3px; }
+
+    .lesson-media-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--off-white);
+      border-left: 3px solid var(--accent);
+      padding: 24px 28px;
+      margin: 28px 0;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .callout-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .callout p {
+      font-size: 0.875rem;
+      margin-bottom: 0;
+    }
+
+    /* Toggle / Accordion */
+    .toggle {
+      border: 1px solid var(--light-gray);
+      border-radius: 4px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+
+    .toggle-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .toggle-header:hover { background: var(--off-white); }
+
+    .toggle-arrow {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.3s;
+      color: var(--mid-gray);
+    }
+
+    .toggle.open .toggle-arrow { transform: rotate(180deg); }
+
+    .toggle-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .toggle.open .toggle-body { max-height: 600px; }
+
+    .toggle-body-inner {
+      padding: 0 24px 20px;
+      font-size: 0.875rem;
+      line-height: 1.7;
+      color: var(--dark-gray);
+      font-weight: 300;
+    }
+
+    /* Quiz inline */
+    .quiz-block {
+      background: var(--off-white);
+      border-radius: 4px;
+      padding: 32px;
+      margin: 32px 0;
+    }
+
+    .quiz-block-title {
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .quiz-block h4 {
+      font-size: 1.0625rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      margin-bottom: 8px;
+      background: var(--white);
+      border: 1.5px solid var(--light-gray);
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .quiz-option:hover { border-color: var(--mid-gray); }
+
+    .quiz-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--success);
+      background: var(--success-light);
+    }
+
+    .quiz-option-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--mid-gray);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .quiz-option.selected .quiz-option-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .quiz-option.correct .quiz-option-dot {
+      border-color: var(--success);
+      background: var(--success);
+    }
+
+    .quiz-option.selected .quiz-option-dot::after,
+    .quiz-option.correct .quiz-option-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--white);
+      border-radius: 50%;
+    }
+
+    .quiz-feedback {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.success { background: var(--success-light); color: var(--success); }
+    .quiz-feedback.error { background: var(--accent-light); color: var(--accent); }
+
+    /* Complete button */
+    .lesson-complete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      background: var(--charcoal);
+      color: var(--white);
+      border: none;
+      border-radius: 4px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .lesson-complete-btn:hover { background: var(--black); transform: translateY(-1px); }
+
+    .lesson-complete-btn.completed {
+      background: var(--success);
+      cursor: default;
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    footer {
+      border-top: 1px solid var(--light-gray);
+      padding: 48px clamp(24px, 4vw, 60px);
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-text {
+      font-size: 0.75rem;
+      color: var(--mid-gray);
+      font-weight: 400;
+    }
+
+    .footer-links { display: flex; gap: 24px; }
+
+    .footer-links a {
+      font-size: 0.75rem;
+      color: var(--mid-gray);
+      text-decoration: none;
+      font-weight: 400;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--charcoal); }
+
+    /* Notion badge */
+    .notion-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.6875rem;
+      color: var(--mid-gray);
+      font-weight: 400;
+      padding: 6px 12px;
+      background: var(--off-white);
+      border-radius: 3px;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 900px) {
+      .course-layout {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .course-sidebar {
+        position: relative;
+        top: 0;
+      }
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links a:not(:last-child) { display: none; }
+    }
+
+    /* ============================================
+       ANIMATIONS
+       ============================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeUp 0.6s ease forwards;
+      opacity: 0;
+    }
+
+    .animate-in:nth-child(2) { animation-delay: 0.1s; }
+    .animate-in:nth-child(3) { animation-delay: 0.2s; }
+    .animate-in:nth-child(4) { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo" onclick="showView('home')">Studio</a>
+      <div class="nav-links">
+        <a href="#" class="active" onclick="showView('home')">Cours</a>
+        <a href="#">Ressources</a>
+        <a href="#">Communaute</a>
+        <div class="nav-user" title="Mon profil">GC</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       VIEW: HOME / DASHBOARD
+       ========================================== -->
+  <div id="view-home" class="view active">
+    <div class="hero">
+      <div class="hero-label animate-in">Plateforme de cours</div>
+      <h1 class="animate-in">Apprendre le <em>marketing digital</em> par la pratique</h1>
+      <p class="hero-sub animate-in">Des cours structures, interactifs et connectes a votre environnement professionnel. Progressez a votre rythme.</p>
+    </div>
+
+    <div class="section-header">
+      <h2>Mes cours</h2>
+      <span>3 cours actifs</span>
+    </div>
+
+    <div class="course-grid" id="course-grid">
+      <!-- Generated by JS -->
+    </div>
+
+    <footer>
+      <div class="footer-inner">
+        <span class="footer-text">Studio -- Plateforme de cours / 2026</span>
+        <div class="footer-links">
+          <span class="notion-badge">
+            <svg width="14" height="14" viewBox="0 0 100 100" fill="none"><path d="M6.017 4.313l55.333-4.087c6.797-.583 8.543-.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277-1.553 6.807-6.99 7.193L24.467 99.967c-4.08.193-6.023-.39-8.16-3.113L3.3 79.94c-2.333-3.113-3.3-5.443-3.3-8.167V11.113c0-3.497 1.553-6.413 6.017-6.8z" fill="#fff"/><path fill-rule="evenodd" d="M61.35.227L6.017 4.313C1.553 4.7 0 7.617 0 11.113v60.66c0 2.723.967 5.053 3.3 8.167l13.007 16.913c2.137 2.723 4.08 3.307 8.16 3.113l64.257-3.89c5.433-.387 6.99-2.917 6.99-7.193V20.64c0-2.21-.853-2.85-3.443-4.733L74.167 3.14C69.893.14 68.147-.357 61.35.227zM25.92 19.523c-5.247.33-6.437.403-9.42-2.057L10.46 12.573c-.78-.78-.39-1.753 1.36-1.947l53.193-3.887c4.467-.39 6.793 1.167 8.543 2.527l7.187 5.247c.39.193 1.36 1.36.193 1.36l-55.02 3.27v.38zm-6.407 76.1V31.147c0-2.527.78-3.697 3.103-3.893L86.05 23.94c2.14-.193 3.107 1.167 3.107 3.693v64.087c0 2.527-.39 4.667-3.883 4.863l-60.377 3.5c-3.493.193-5.383-.973-5.383-4.46zm59.41-61.207c.39 1.75 0 3.5-1.75 3.7l-2.917.577v47.503c-2.527 1.36-4.853 2.14-6.797 2.14-3.107 0-3.883-.973-6.21-3.887l-19.03-29.94v28.967l6.02 1.363s0 3.5-4.857 3.5l-13.39.78c-.39-.78 0-2.723 1.357-3.11l3.497-.973V36.17l-4.857-.39c-.39-1.75.583-4.277 3.3-4.473l14.367-.967 19.8 30.327V34.04l-5.053-.583c-.39-2.143 1.163-3.7 3.103-3.89l13.4-.78z" fill="#000"/></svg>
+            Connecte a Notion
+          </span>
+          <a href="#">Mentions legales</a>
+          <a href="#">Contact</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==========================================
+       VIEW: COURSE DETAIL
+       ========================================== -->
+  <div id="view-course" class="view">
+    <div class="course-hero">
+      <a class="course-hero-back" onclick="showView('home')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Retour aux cours
+      </a>
+      <h1 id="course-title"></h1>
+      <p class="course-hero-desc" id="course-desc"></p>
+      <div class="course-stats">
+        <div>
+          <div class="course-stat-label">Modules</div>
+          <div class="course-stat-value" id="course-modules-count"></div>
+        </div>
+        <div>
+          <div class="course-stat-label">Duree estimee</div>
+          <div class="course-stat-value" id="course-duration"></div>
+        </div>
+        <div>
+          <div class="course-stat-label">Progression</div>
+          <div class="course-stat-value" id="course-progress-stat"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="course-layout">
+      <aside class="course-sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Modules</div>
+          <div id="module-nav"></div>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Progression</div>
+          <div class="course-card-progress" style="margin-bottom: 12px;">
+            <div class="progress-bar" style="height: 4px;">
+              <div class="progress-bar-fill" id="sidebar-progress-bar" style="width: 0%"></div>
+            </div>
+            <span class="progress-text" id="sidebar-progress-text">0%</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="course-content" id="course-content">
+        <!-- Generated by JS -->
+      </main>
+    </div>
+
+    <footer>
+      <div class="footer-inner">
+        <span class="footer-text">Studio -- Plateforme de cours / 2026</span>
+        <div class="footer-links">
+          <span class="notion-badge">
+            <svg width="14" height="14" viewBox="0 0 100 100" fill="none"><path d="M6.017 4.313l55.333-4.087c6.797-.583 8.543-.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277-1.553 6.807-6.99 7.193L24.467 99.967c-4.08.193-6.023-.39-8.16-3.113L3.3 79.94c-2.333-3.113-3.3-5.443-3.3-8.167V11.113c0-3.497 1.553-6.413 6.017-6.8z" fill="#fff"/><path fill-rule="evenodd" d="M61.35.227L6.017 4.313C1.553 4.7 0 7.617 0 11.113v60.66c0 2.723.967 5.053 3.3 8.167l13.007 16.913c2.137 2.723 4.08 3.307 8.16 3.113l64.257-3.89c5.433-.387 6.99-2.917 6.99-7.193V20.64c0-2.21-.853-2.85-3.443-4.733L74.167 3.14C69.893.14 68.147-.357 61.35.227zM25.92 19.523c-5.247.33-6.437.403-9.42-2.057L10.46 12.573c-.78-.78-.39-1.753 1.36-1.947l53.193-3.887c4.467-.39 6.793 1.167 8.543 2.527l7.187 5.247c.39.193 1.36 1.36.193 1.36l-55.02 3.27v.38zm-6.407 76.1V31.147c0-2.527.78-3.697 3.103-3.893L86.05 23.94c2.14-.193 3.107 1.167 3.107 3.693v64.087c0 2.527-.39 4.667-3.883 4.863l-60.377 3.5c-3.493.193-5.383-.973-5.383-4.46zm59.41-61.207c.39 1.75 0 3.5-1.75 3.7l-2.917.577v47.503c-2.527 1.36-4.853 2.14-6.797 2.14-3.107 0-3.883-.973-6.21-3.887l-19.03-29.94v28.967l6.02 1.363s0 3.5-4.857 3.5l-13.39.78c-.39-.78 0-2.723 1.357-3.11l3.497-.973V36.17l-4.857-.39c-.39-1.75.583-4.277 3.3-4.473l14.367-.967 19.8 30.327V34.04l-5.053-.583c-.39-2.143 1.163-3.7 3.103-3.89l13.4-.78z" fill="#000"/></svg>
+            Synchronise depuis Notion
+          </span>
+          <a href="#">Mentions legales</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ============================================
+    // DATA -- simulates Notion API content
+    // In production, this comes from Notion databases
+    // ============================================
+    const courses = [
+      {
+        id: 'strategie-seo',
+        title: 'Strategie SEO pour PME',
+        description: 'Comprendre et deployer une strategie de referencement naturel adaptee aux petites structures. Du technique au contenu, en passant par le local.',
+        category: 'SEO',
+        duration: '4h30',
+        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=450&fit=crop',
+        progress: 35,
+        modules: [
+          {
+            title: 'Les fondamentaux du SEO',
+            completed: true,
+            content: {
+              intro: "Le SEO (Search Engine Optimization) est l'art de rendre votre site visible dans les resultats de recherche Google. Pour une PME, c'est souvent le canal d'acquisition le plus rentable a moyen terme.",
+              video: true,
+              videoLabel: 'Introduction au SEO -- 12 min',
+              sections: [
+                {
+                  title: 'Pourquoi le SEO est crucial pour une PME',
+                  text: "93% des experiences en ligne commencent par un moteur de recherche. Si votre site n'apparait pas dans les 10 premiers resultats, vous etes invisible pour la majorite de vos prospects. Contrairement au SEA (publicite), le SEO genere du trafic gratuit et durable."
+                },
+                {
+                  title: 'Les 3 piliers du referencement',
+                  list: [
+                    'Technique : vitesse, indexation, structure du site, mobile-first',
+                    'Contenu : qualite, pertinence, mots-cles, intention de recherche',
+                    'Popularite : backlinks, mentions, autorite du domaine'
+                  ]
+                }
+              ],
+              callout: {
+                title: 'A retenir',
+                text: "Le SEO n'est pas une action ponctuelle mais un processus continu. Les resultats apparaissent generalement entre 3 et 6 mois apres le debut des optimisations."
+              },
+              toggles: [
+                { q: 'Quelle est la difference entre SEO et SEA ?', a: "Le SEO (referencement naturel) vise les resultats organiques -- gratuits mais longs a obtenir. Le SEA (Search Engine Advertising) designe les annonces payantes (Google Ads) -- immediates mais couteuses. Les deux sont complementaires : le SEA pour le court terme, le SEO pour construire un actif durable." },
+                { q: 'Combien de temps avant de voir des resultats ?', a: "Pour un site existant avec un domaine etabli : 2 a 4 mois. Pour un nouveau site : 6 a 12 mois. Les facteurs qui accelerent : un contenu de qualite, un site techniquement propre, et des backlinks pertinents." }
+              ],
+              quiz: {
+                question: 'Quel pourcentage des clics va au premier resultat Google ?',
+                options: ['15%', '28%', '42%'],
+                correct: 1,
+                feedback: 'Le premier resultat Google capte en moyenne 28% des clics. Le top 3 capte plus de 55% du trafic total.'
+              }
+            }
+          },
+          {
+            title: 'Audit technique de votre site',
+            completed: true,
+            content: {
+              intro: "Avant de creer du contenu ou de chercher des backlinks, il faut s'assurer que votre site est techniquement sain. Un audit technique revele les problemes qui empechent Google d'indexer correctement vos pages.",
+              sections: [
+                {
+                  title: 'Les points de controle essentiels',
+                  list: [
+                    'Vitesse de chargement (Core Web Vitals) : LCP < 2.5s, FID < 100ms, CLS < 0.1',
+                    'Mobile-first : votre site doit etre parfait sur smartphone',
+                    'Indexation : verifier robots.txt et sitemap.xml',
+                    'HTTPS : certificat SSL valide et pas de mixed content',
+                    'Erreurs 404 : identifier et corriger les liens casses',
+                    'Donnees structurees : schema.org pour les rich snippets'
+                  ]
+                },
+                {
+                  title: 'Outils recommandes',
+                  text: "Google Search Console (gratuit, indispensable), PageSpeed Insights (performance), Screaming Frog (crawl technique, gratuit jusqu'a 500 URLs), et Ahrefs ou SEMrush (analyse complete, payant)."
+                }
+              ],
+              callout: {
+                title: 'Exercice pratique',
+                text: "Lancez Google PageSpeed Insights sur votre page d'accueil et notez vos scores mobile et desktop. Si votre score mobile est sous 50, c'est la priorite n.1."
+              }
+            }
+          },
+          {
+            title: 'Recherche de mots-cles',
+            completed: false,
+            content: {
+              intro: "La recherche de mots-cles est la fondation de toute strategie SEO. Elle consiste a identifier les termes que vos prospects tapent dans Google, et a evaluer lesquels sont a la fois pertinents pour votre activite et accessibles en termes de concurrence.",
+              video: true,
+              videoLabel: 'Methodologie de recherche -- 18 min',
+              sections: [
+                {
+                  title: "L'intention de recherche",
+                  text: "Google ne classe plus les pages par densite de mots-cles. Il cherche a comprendre l'intention derriere la requete. Il existe 4 types d'intentions : informationnelle ('comment faire'), navigationnelle ('site X'), transactionnelle ('acheter Y'), et commerciale ('meilleur Z 2026')."
+                },
+                {
+                  title: 'Construire sa liste de mots-cles',
+                  list: [
+                    'Partir de vos services/produits et decliner en variantes',
+                    'Analyser les suggestions Google (autocomplet, "People Also Ask")',
+                    'Etudier les mots-cles de vos concurrents (Ahrefs, SEMrush)',
+                    'Prioriser par volume + difficulte + intention d\'achat',
+                    'Regrouper par clusters thematiques (1 page = 1 cluster)'
+                  ]
+                }
+              ],
+              quiz: {
+                question: "Quel type d'intention de recherche est le plus proche de la conversion ?",
+                options: ['Informationnelle', 'Navigationnelle', 'Transactionnelle', 'Commerciale'],
+                correct: 2,
+                feedback: "L'intention transactionnelle ('acheter', 'prix', 'devis') indique que l'utilisateur est pret a agir. C'est la plus proche de la conversion, mais aussi la plus concurrentielle."
+              }
+            }
+          },
+          {
+            title: 'Strategie de contenu SEO',
+            completed: false,
+            content: {
+              intro: "Le contenu est le carburant du SEO. Sans contenu de qualite, meme le meilleur site technique ne se positionnera pas. Voici comment structurer une strategie de contenu qui genere du trafic qualifie.",
+              sections: [
+                {
+                  title: 'Le calendrier editorial SEO',
+                  text: "Un bon calendrier editorial SEO equilibre 3 types de contenus : les articles evergreen (guides complets, tutoriels -- 60%), les articles d'actualite (tendances, mises a jour -- 25%), et les etudes de cas (preuve sociale -- 15%). Visez 2 articles par mois minimum pour un impact mesurable."
+                }
+              ]
+            }
+          },
+          {
+            title: 'SEO local et Google Business',
+            completed: false,
+            content: {
+              intro: "Pour une PME, le SEO local est souvent le levier le plus puissant. 46% des recherches Google ont une intention locale. Votre fiche Google Business Profile est votre premier outil de visibilite.",
+              sections: [
+                {
+                  title: 'Optimiser Google Business Profile',
+                  list: [
+                    'Remplir 100% des champs (categories, horaires, description, attributs)',
+                    'Ajouter des photos reelles et regulieres (minimum 10, MAJ mensuelle)',
+                    'Collecter et repondre aux avis (objectif : 4.5+ etoiles, 50+ avis)',
+                    'Publier des Google Posts hebdomadaires (actualites, offres, evenements)',
+                    'Verifier la coherence NAP (Nom, Adresse, Telephone) partout sur le web'
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'linkedin-branding',
+        title: 'Personal branding sur LinkedIn',
+        description: 'Construire une presence authentique et efficace sur LinkedIn. De la strategie editoriale a la creation de contenu qui genere des opportunites.',
+        category: 'LinkedIn',
+        duration: '3h',
+        image: 'https://images.unsplash.com/photo-1611944212129-29977ae1398c?w=800&h=450&fit=crop',
+        progress: 0,
+        modules: [
+          { title: 'Definir votre positionnement', completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Optimiser votre profil', completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Creer du contenu engageant', completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: "Construire et animer votre reseau", completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+        ]
+      },
+      {
+        id: 'email-marketing',
+        title: 'Email marketing et nurturing',
+        description: "Mettre en place une strategie d'email marketing qui convertit. Setup technique, segmentation, sequences automatisees et analyse des resultats.",
+        category: 'Email',
+        duration: '5h',
+        image: 'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=800&h=450&fit=crop',
+        progress: 60,
+        modules: [
+          { title: 'Choisir et configurer son outil', completed: true, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Construire sa base de contacts', completed: true, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Rediger des emails qui convertissent', completed: true, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Sequences automatisees', completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+          { title: 'Analyser et optimiser', completed: false, content: { intro: 'Contenu a venir.', sections: [] } },
+        ]
+      }
+    ];
+
+    // ============================================
+    // RENDERING
+    // ============================================
+    function renderCourseGrid() {
+      const grid = document.getElementById('course-grid');
+      grid.innerHTML = courses.map(c => `
+        <div class="course-card animate-in" onclick="openCourse('${c.id}')">
+          <img class="course-card-img" src="${c.image}" alt="${c.title}" loading="lazy">
+          <div class="course-card-body">
+            <div class="course-card-meta">
+              <span class="course-card-tag">${c.category}</span>
+              <span class="course-card-duration">${c.duration}</span>
+            </div>
+            <h3>${c.title}</h3>
+            <p>${c.description}</p>
+            <div class="course-card-progress">
+              <div class="progress-bar">
+                <div class="progress-bar-fill" style="width: ${c.progress}%"></div>
+              </div>
+              <span class="progress-text">${c.progress}%</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCourse(id) {
+      const course = courses.find(c => c.id === id);
+      if (!course) return;
+
+      document.getElementById('course-title').textContent = course.title;
+      document.getElementById('course-desc').textContent = course.description;
+      document.getElementById('course-modules-count').textContent = course.modules.length;
+      document.getElementById('course-duration').textContent = course.duration;
+
+      const completed = course.modules.filter(m => m.completed).length;
+      const pct = Math.round((completed / course.modules.length) * 100);
+      document.getElementById('course-progress-stat').textContent = pct + '%';
+      document.getElementById('sidebar-progress-bar').style.width = pct + '%';
+      document.getElementById('sidebar-progress-text').textContent = pct + '%';
+
+      // Sidebar nav
+      document.getElementById('module-nav').innerHTML = course.modules.map((m, i) => `
+        <div class="module-nav-item ${i === 0 ? 'active' : ''}" onclick="scrollToModule(${i})">
+          <span class="module-nav-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="module-nav-title">${m.title}</span>
+          <span class="module-nav-check ${m.completed ? 'done' : ''}"></span>
+        </div>
+      `).join('');
+
+      // Content
+      document.getElementById('course-content').innerHTML = course.modules.map((m, i) => {
+        const c = m.content;
+        let html = `<div class="lesson-block" id="module-${i}">`;
+        html += `<div class="lesson-num">Module ${String(i + 1).padStart(2, '0')}</div>`;
+        html += `<h2>${m.title}</h2>`;
+        html += `<p>${c.intro}</p>`;
+
+        if (c.video) {
+          html += `
+            <div class="lesson-media">
+              <div class="lesson-media-placeholder">
+                <div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>
+                <div class="lesson-media-label">${c.videoLabel || 'Video'}</div>
+              </div>
+            </div>`;
+        }
+
+        if (c.sections) {
+          c.sections.forEach(s => {
+            html += `<h3>${s.title}</h3>`;
+            if (s.text) html += `<p>${s.text}</p>`;
+            if (s.list) {
+              html += '<ul>' + s.list.map(li => `<li>${li}</li>`).join('') + '</ul>';
+            }
+          });
+        }
+
+        if (c.callout) {
+          html += `
+            <div class="callout">
+              <div class="callout-title">${c.callout.title}</div>
+              <p>${c.callout.text}</p>
+            </div>`;
+        }
+
+        if (c.toggles) {
+          c.toggles.forEach(t => {
+            html += `
+              <div class="toggle" onclick="this.classList.toggle('open')">
+                <div class="toggle-header">
+                  ${t.q}
+                  <svg class="toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="toggle-body"><div class="toggle-body-inner">${t.a}</div></div>
+              </div>`;
+          });
+        }
+
+        if (c.quiz) {
+          const qid = `quiz-${i}`;
+          html += `
+            <div class="quiz-block">
+              <div class="quiz-block-title">Quiz rapide</div>
+              <h4>${c.quiz.question}</h4>
+              ${c.quiz.options.map((opt, oi) => `
+                <div class="quiz-option" onclick="selectQuiz('${qid}', ${oi}, ${c.quiz.correct})">
+                  <span class="quiz-option-dot"></span>
+                  ${opt}
+                </div>
+              `).join('')}
+              <div class="quiz-feedback" id="${qid}-feedback">${c.quiz.feedback}</div>
+            </div>`;
+        }
+
+        html += `
+          <button class="lesson-complete-btn ${m.completed ? 'completed' : ''}"
+                  onclick="toggleComplete('${course.id}', ${i}, this)"
+                  ${m.completed ? 'disabled' : ''}>
+            ${m.completed ? 'Module termine' : 'Marquer comme termine'}
+          </button>`;
+        html += '</div>';
+        return html;
+      }).join('');
+
+      showView('course');
+      window.scrollTo(0, 0);
+    }
+
+    function selectQuiz(qid, selected, correct) {
+      const block = document.querySelector(`#${qid}-feedback`).closest('.quiz-block');
+      const options = block.querySelectorAll('.quiz-option');
+      const feedback = document.getElementById(`${qid}-feedback`);
+
+      options.forEach((o, i) => {
+        o.classList.remove('selected', 'correct');
+        if (i === selected) o.classList.add('selected');
+        if (i === correct) o.classList.add('correct');
+      });
+
+      feedback.classList.add('show');
+      feedback.classList.toggle('success', selected === correct);
+      feedback.classList.toggle('error', selected !== correct);
+
+      if (selected !== correct) {
+        feedback.textContent = 'Pas tout a fait. ' + feedback.dataset?.original || '';
+        const orig = block.querySelector('.quiz-block h4 + .quiz-option').closest('.quiz-block').querySelector('.quiz-feedback');
+        // Keep showing correct feedback regardless
+      }
+    }
+
+    function toggleComplete(courseId, moduleIdx, btn) {
+      const course = courses.find(c => c.id === courseId);
+      course.modules[moduleIdx].completed = true;
+      btn.textContent = 'Module termine';
+      btn.classList.add('completed');
+      btn.disabled = true;
+
+      // Update sidebar
+      const checks = document.querySelectorAll('.module-nav-check');
+      if (checks[moduleIdx]) checks[moduleIdx].classList.add('done');
+
+      // Update progress
+      const completed = course.modules.filter(m => m.completed).length;
+      const pct = Math.round((completed / course.modules.length) * 100);
+      course.progress = pct;
+      document.getElementById('course-progress-stat').textContent = pct + '%';
+      document.getElementById('sidebar-progress-bar').style.width = pct + '%';
+      document.getElementById('sidebar-progress-text').textContent = pct + '%';
+    }
+
+    function scrollToModule(idx) {
+      const el = document.getElementById(`module-${idx}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.module-nav-item').forEach((n, i) => {
+          n.classList.toggle('active', i === idx);
+        });
+      }
+    }
+
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${name}`).classList.add('active');
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      if (name === 'home') document.querySelector('.nav-links a').classList.add('active');
+    }
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // Init
+    renderCourseGrid();
+  </script>
+</body>
+</html>
